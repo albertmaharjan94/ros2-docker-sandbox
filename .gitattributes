@@ -1,0 +1,2 @@
+# Linux line endings on every system: a Windows checkout with CRLF breaks the scripts in the image.
+* text=auto eol=lf

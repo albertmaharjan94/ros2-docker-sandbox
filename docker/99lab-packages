@@ -1,0 +1,3 @@
+// After every apt install/remove: save the packages added on top of the image, so `lab restore`
+// can install them again in a new container. Not saved until this container's restore has succeeded.
+DPkg::Post-Invoke { "[ ! -e /run/lab-packages-ok ] || apt-mark showmanual | LC_ALL=C sort | LC_ALL=C comm -13 /etc/lab-apt-baseline - > /home/ubuntu/.lab-packages || true"; };

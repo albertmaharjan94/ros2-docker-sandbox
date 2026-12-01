@@ -1,0 +1,70 @@
+# ==========================================
+# ROS 2 Workspace & Colcon Build Artifacts
+# ==========================================
+build/
+install/
+log/
+.colcon/
+
+# ROS 2 Bags & Runtime Logs
+*.bag
+*.db3
+*.mcap
+*.mcap.zstd
+rosbags/
+.ros/
+
+# ==========================================
+# Docker
+# ==========================================
+.env
+.env.local
+!.env.example
+docker-compose.override.yml
+compose.override.yaml
+.docker/
+
+# ==========================================
+# C++ / CMake
+# ==========================================
+*.o
+*.obj
+*.so
+*.a
+*.dll
+*.dylib
+*.exe
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.cache/
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# ==========================================
+# IDEs & Editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.clangd/
+
+# ==========================================
+# OS-Specific
+# ==========================================
+.DS_Store
+Thumbs.db

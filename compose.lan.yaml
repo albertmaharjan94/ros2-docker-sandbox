@@ -1,0 +1,22 @@
+# Linux hosts only. Puts the containers on the host network, so ROS 2 nodes on other
+# computers and robots on the LAN are discovered (DDS multicast does not cross Docker's bridge).
+#
+#   docker compose -f compose.yaml -f compose.lan.yaml up -d
+#
+# Everyone on the LAN with the same ROS_DOMAIN_ID shares topics: give each student their own in .env.
+
+x-host: &host
+  network_mode: host
+  ipc: host            # Fast DDS uses shared memory between processes on one host
+
+services:
+  ros:
+    <<: *host
+    ports: !reset []
+    environment:
+      BIND_ADDR: 127.0.0.1    # keep the password-less desktop and Foxglove bridge off the LAN
+  agent-udp:
+    <<: *host
+    ports: !reset []
+  agent-serial:
+    <<: *host

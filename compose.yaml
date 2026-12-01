@@ -1,0 +1,95 @@
+# ROS 2 Jazzy + Gazebo Harmonic + RViz in the browser, with micro-ROS agents for real devices.
+#
+#   docker compose up -d --build        first start, and after a change in docker/
+#   docker compose up -d                start
+#   docker compose stop                 stop; everything in the container is kept
+#   http://localhost:6080               desktop (Gazebo, RViz, rqt); or a VNC viewer on localhost:5900
+#   docker compose exec ros bash        terminal
+#   docker compose exec ros lab doctor  check the setup, with a fix for each problem
+#   docker compose --profile serial up -d      also start the USB/serial micro-ROS agent
+#
+# Optional .env file (copy .env.example):
+#   ROS_DOMAIN_ID=7
+#   SERIAL_PORTS=/hostdev/ttyUSB0 /hostdev/ttyACM0
+#   SERIAL_BAUD=115200
+#   RESOLUTION=1920x1080
+#   TZ=Asia/Kathmandu
+#   DIALOUT_GID=986  VIDEO_GID=39       host distro is not Debian/Ubuntu: numbers from `ls -ln /dev/ttyUSB0 /dev/video0`
+#
+# compose.lan.yaml: share topics with other computers.  compose.x11.yaml: windows on this computer's own screen.
+# compose.usb.yaml: depth cameras (RealSense, OAK-D, Orbbec) and joysticks.
+#
+# Linux, Windows and macOS (Docker Desktop). USB devices reach the containers directly on Linux,
+# through usbipd on Windows, and not at all on macOS: use Wi-Fi boards there. See README.md.
+
+# Every serial port and camera of the Docker host, including ones plugged in later,
+# appears under /hostdev: /hostdev/ttyUSB0, /hostdev/ttyUSB1, /hostdev/ttyACM0, /hostdev/video0, ...
+x-hostdev: &hostdev
+  type: bind
+  source: /dev
+  target: /hostdev
+  read_only: true               # devices still open for writing; the host's /dev cannot be changed
+  bind:
+    recursive: disabled         # device nodes only, not the host's /dev/shm and /dev/pts
+x-device-groups: &device-groups # groups that own the serial ports and the cameras on the host
+  - "${DIALOUT_GID:-20}"
+  - "${VIDEO_GID:-44}"
+x-device-rules: &device-rules   # which device nodes a container may open
+  - "c 188:* rmw"               # ttyUSB*  (USB-serial adapters: NodeMCU, ESP32, lidars)
+  - "c 166:* rmw"               # ttyACM*  (Arduino, Pico, STM32)
+  - "c 81:* rmw"                # video*   (USB cameras)
+
+services:
+  ros:
+    build: docker
+    restart: unless-stopped     # back after a reboot or a crash, no command needed
+    image: ros2-sandbox
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RESOLUTION: ${RESOLUTION:-1600x900}
+      TZ: ${TZ:-UTC}
+    ports:
+      - "127.0.0.1:6080:6080"   # noVNC, this computer only (the desktop has no password)
+      - "127.0.0.1:5900:5920"   # the same desktop for a VNC viewer (Remmina, TigerVNC, RealVNC)
+      - "127.0.0.1:8765:8765"   # Foxglove bridge, runs after `lab foxglove`
+      - "9000-9009:9000-9009/udp" # plain UDP from boards to your own nodes: bind 0.0.0.0, send to <this computer's IP>
+    shm_size: 2gb               # Gazebo, Qt and Fast DDS need more than the 64 MB default
+    volumes:
+      - ./ros2_ws/src:/ros2_ws/src   # edit code on the host, run it in the container
+      - ros2_ws:/ros2_ws             # build/ install/ log/ stay out of the host workspace
+      - home:/home/ubuntu            # your files, settings, pip packages and the list of apt packages you added
+      - apt-cache:/var/cache/apt/archives   # downloaded packages: installing them again is quick
+      - apt-lists:/var/lib/apt/lists
+      - *hostdev
+    device_cgroup_rules: *device-rules
+    group_add: *device-groups
+
+  # Wi-Fi / Ethernet micro-ROS boards: point the board at <this computer's IP>:8888.
+  agent-udp:
+    image: microros/micro-ros-agent:jazzy
+    command: udp4 --port 8888 -v4
+    restart: unless-stopped
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+    ports:
+      - "8888:8888/udp"
+
+  # USB micro-ROS boards, one or several: SERIAL_PORTS="/hostdev/ttyUSB0 /hostdev/ttyACM0"
+  agent-serial:
+    profiles: [serial]
+    restart: unless-stopped     # keeps trying until the board is plugged in
+    image: microros/micro-ros-agent:jazzy
+    command: ["multiserial", "--devs", "${SERIAL_PORTS:-/hostdev/ttyUSB0}", "-b", "${SERIAL_BAUD:-115200}", "-v4"]
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+    volumes:
+      - *hostdev
+    device_cgroup_rules: *device-rules
+    group_add: *device-groups
+
+# Kept by `docker compose down` and by image rebuilds. Deleted by `docker compose down -v`.
+volumes:
+  ros2_ws:
+  home:
+  apt-cache:
+  apt-lists:

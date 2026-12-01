@@ -1,0 +1,3 @@
+# Host udev rule for compose.usb.yaml: members of plugdev may open USB devices directly.
+# The container user is in plugdev (group number 46, as on Debian/Ubuntu hosts).
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", GROUP="plugdev", MODE="0664"

@@ -1,0 +1,21 @@
+# Linux hosts only. Devices that need raw USB or input access:
+# RealSense, OAK-D (DepthAI), Orbbec and Kinect depth cameras, joysticks and gamepads.
+# Serial devices (lidars, GPS, IMU, Arduino, Dynamixel) and webcams do NOT need this file.
+#
+#   docker compose -f compose.yaml -f compose.usb.yaml up -d
+#
+# "Permission denied" from a camera driver: install the udev rule once on the host, then replug:
+#   sudo cp docker/99-ros2-sandbox.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+#
+# Security: with this file, programs in the container can talk to every USB device of this computer,
+# and with sudo they can read its keyboard and mouse. Use it only with code you trust.
+
+services:
+  ros:
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb:ro   # read-only mount: devices still open for writing
+      - /dev/input:/dev/input:ro
+      - /run/udev:/run/udev:ro         # device discovery and hot-plug for libusb, librealsense and SDL
+    device_cgroup_rules:
+      - "c 189:* rmw"                  # raw USB
+      - "c 13:* rmw"                   # joysticks, gamepads (and every other input device)

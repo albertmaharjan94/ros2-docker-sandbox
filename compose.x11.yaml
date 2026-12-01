@@ -1,0 +1,18 @@
+# Linux hosts only. GUI programs can also open on this computer's own screen (faster than the browser desktop).
+#
+#   xhost +local:                                              on the host, once per login
+#   docker compose -f compose.yaml -f compose.x11.yaml up -d
+#   docker compose exec ros bash
+#   DISPLAY=$HOST_DISPLAY rviz2                                one program; without it, windows go to the browser desktop
+#
+# On Wayland the host display is XWayland: check `echo $DISPLAY` on the host.
+
+services:
+  ros:
+    environment:
+      HOST_DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: 1         # the container cannot share memory with the host X server
+    volumes:
+      - /tmp/.X11-unix:/tmp/.hostX11:ro   # start-desktop.sh links these sockets into /tmp/.X11-unix
+    devices:
+      - /dev/dri                  # GPU rendering (Intel/AMD); software rendering if it cannot be opened
