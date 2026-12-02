@@ -19,10 +19,11 @@ Needed: about 20 GB of free disk space and 8 GB of memory.
 Open a terminal in this folder (Windows: PowerShell).
 
 ```
-docker compose up -d --build
+docker compose up -d
 ```
 
-The first start downloads several GB and takes 10 to 30 minutes. Then:
+The first start downloads the ready image (several GB). If none is published for this copy of
+the project, Docker builds it instead: 10 to 30 minutes. Then:
 
 | What | How |
 | --- | --- |
@@ -115,6 +116,8 @@ Other drivers: `sudo apt install ros-jazzy-...`. They are kept (section 6).
   usbipd bind --busid <BUSID>
   usbipd attach --wsl --busid <BUSID>
   ```
+  Tired of repeating it: `usbipd attach --wsl --auto-attach --busid <BUSID>` in a window you
+  leave open attaches the device again after every replug.
 - USB cameras need a WSL kernel with camera drivers, which the standard one does not have.
   Use `lab webcam` instead (section 4): your browser reads the camera and sends it to ROS.
   If the picture stops, keep the camera page in its own window, not in a hidden tab.
@@ -149,11 +152,11 @@ To keep **every** change through a new container (files in `/etc`, manual instal
 container as the image first:
 
 ```
-docker compose commit ros ros2-sandbox
+docker compose commit ros ghcr.io/albertmaharjan94/ros2-docker-sandbox:jazzy
 docker compose up -d
 ```
 
-`docker compose up -d --build` returns to the clean image and drops what `commit` saved.
+`docker compose up -d --build` or `docker compose pull` returns to the clean image and drops what `commit` saved.
 
 Commands to run at every start (your own services or nodes): put them in
 `/home/ubuntu/.lab-startup.sh`. The container has no systemd, so `systemctl` does not work.
@@ -185,10 +188,13 @@ Several files can be combined: add one `-f` per file.
 ## For teachers
 
 - Add course packages for everyone to `docker/Dockerfile`, before the "Persistence" step.
-- To skip the long build on student computers, build once and push the image to a registry,
-  or hand it out as a file: `docker save ros2-sandbox | gzip > ros2-sandbox.tar.gz`, then
-  `docker load -i ros2-sandbox.tar.gz` on each computer. An image runs only on the processor
-  type it was built on (Intel/AMD or ARM).
+- Ready image: GitHub builds and publishes it for Intel/AMD and ARM when `docker/` changes on
+  `main` (`.github/workflows/image.yml`; one-time step at the top of that file). Students then
+  only download. Your own fork: change the name after `image:` in `compose.yaml` to match.
+  Students get a newer image with `docker compose pull`, then `docker compose up -d`.
+- No internet in class: hand the image out as a file. `docker save ghcr.io/albertmaharjan94/ros2-docker-sandbox:jazzy | gzip > ros2-sandbox.tar.gz`,
+  then `docker load -i ros2-sandbox.tar.gz` on each computer. A file made this way runs only on
+  the processor type it was saved on (Intel/AMD or ARM).
 - Security: the desktop has no password and listens on this computer only (`127.0.0.1`).
   Do not open ports 6080 and 5900 to a network.
 
@@ -200,6 +206,7 @@ Several files can be combined: add one `-f` per file.
 | `compose.*.yaml` | Options, section 7 |
 | `.env.example` | Settings |
 | `docker/Dockerfile` | The image |
+| `.github/workflows/image.yml` | Publishes the ready image |
 | `docker/start-desktop.sh` | Starts the desktop in the container |
 | `docker/lab`, `docker/lab-help.txt` | The `lab` command and the help text of every terminal |
 | `docker/lab-webcam` | `lab webcam`: camera through the browser |

@@ -1,7 +1,8 @@
 # ROS 2 Jazzy + Gazebo Harmonic + RViz in the browser, with micro-ROS agents for real devices.
 #
-#   docker compose up -d --build        first start, and after a change in docker/
-#   docker compose up -d                start
+#   docker compose up -d                start. First time: downloads the ready image; builds it if none is published
+#   docker compose up -d --build        after a change in docker/
+#   docker compose pull                 get a newer ready image
 #   docker compose stop                 stop; everything in the container is kept
 #   http://localhost:6080               desktop (Gazebo, RViz, rqt); or a VNC viewer on localhost:5900
 #   docker compose exec ros bash        terminal
@@ -43,7 +44,7 @@ services:
   ros:
     build: docker
     restart: unless-stopped     # back after a reboot or a crash, no command needed
-    image: ros2-sandbox
+    image: ghcr.io/albertmaharjan94/ros2-docker-sandbox:jazzy   # prebuilt by .github/workflows/image.yml
     environment:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
       RESOLUTION: ${RESOLUTION:-1600x900}
