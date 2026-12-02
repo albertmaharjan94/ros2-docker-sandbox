@@ -148,16 +148,6 @@ Other drivers: `sudo apt install ros-jazzy-...`. They are kept (section 6).
 | `docker compose up -d --build` after a change in `docker/` | The same, on the new image |
 | `docker compose down -v` | Everything is deleted except `ros2_ws/src` |
 
-To keep **every** change through a new container (files in `/etc`, manual installs), save the
-container as the image first:
-
-```
-docker compose commit ros ghcr.io/albertmaharjan94/ros2-docker-sandbox:jazzy
-docker compose up -d
-```
-
-`docker compose up -d --build` or `docker compose pull` returns to the clean image and drops what `commit` saved.
-
 Commands to run at every start (your own services or nodes): put them in
 `/home/ubuntu/.lab-startup.sh`. The container has no systemd, so `systemctl` does not work.
 
