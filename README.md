@@ -185,13 +185,8 @@ Several files can be combined: add one `-f` per file.
 | Board on Wi-Fi does not appear | Same network, same `ROS_DOMAIN_ID`, firewall allows UDP 8888 |
 | Build stops with a download error | Run `docker compose up -d --build` again: finished steps are not repeated |
 
-## For teachers
+## Offline
 
-- Add course packages for everyone to `docker/Dockerfile`, before the "Persistence" step.
-- Ready image: GitHub builds and publishes it for Intel/AMD and ARM when `docker/` changes on
-  `main` (`.github/workflows/image.yml`; one-time step at the top of that file). Students then
-  only download. Your own fork: change the name after `image:` in `compose.yaml` to match.
-  Students get a newer image with `docker compose pull`, then `docker compose up -d`.
 - No internet in class: hand the image out as a file. `docker save ghcr.io/albertmaharjan94/ros2-docker-sandbox:jazzy | gzip > ros2-sandbox.tar.gz`,
   then `docker load -i ros2-sandbox.tar.gz` on each computer. A file made this way runs only on
   the processor type it was saved on (Intel/AMD or ARM).

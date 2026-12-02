@@ -3,7 +3,7 @@
 FROM ros:jazzy-ros-base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ros-jazzy-desktop-full \
+      vim ros-jazzy-desktop-full \
       tigervnc-standalone-server novnc websockify xfce4 xfce4-terminal dbus-x11 \
       ros-jazzy-teleop-twist-keyboard ros-jazzy-foxglove-bridge python3-pytest python3-matplotlib python3-serial \
     && rm -rf /var/lib/apt/lists/*
