@@ -1,11 +1,13 @@
 #!/bin/bash
 # lab doctor                    check the lab setup and say how to fix what is wrong
 # lab camera [device]           publish a USB camera on /image_raw (default /hostdev/video0)
+# lab webcam [fps] [w] [h]     Windows/macOS: this computer's camera through the browser, on /image_raw
 # lab serial [device] [baud]    serial monitor (default /hostdev/ttyUSB0 115200), leave with Ctrl-A Ctrl-X
+# lab serial-net [host:port] [name]   macOS: serial port of this computer over TCP, as /dev/ttyNET0 (see README)
 # lab restore                   install again the apt packages you added (runs by itself at start)
 # lab foxglove                  start the Foxglove bridge (then connect Foxglove to ws://localhost:8765)
 source /opt/ros/jazzy/setup.bash
-[ -f /ros2_ws/install/setup.bash ] && source /ros2_ws/install/setup.bash
+[ -f /home/ubuntu/ros2_ws/install/setup.bash ] && source /home/ubuntu/ros2_ws/install/setup.bash
 
 check() {   # check "name" "fix" command...
   local name=$1 fix=$2; shift 2
@@ -16,8 +18,8 @@ case "$1" in
 doctor)
   bad=0
   check "desktop display $DISPLAY" "docker compose restart ros" xset q
-  check "workspace folder writable" "on the host, in the project folder: sudo chown -R 1000:1000 ros2_ws/src" test -w /ros2_ws/src
-  check "workspace built" "cd /ros2_ws && colcon build --symlink-install" test -f /ros2_ws/install/setup.bash
+  check "workspace folder writable" "on the host, in the project folder: sudo chown -R 1000:1000 ros2_ws/src" test -w /home/ubuntu/ros2_ws/src
+  check "workspace built" "cd /home/ubuntu/ros2_ws && colcon build --symlink-install" test -f /home/ubuntu/ros2_ws/install/setup.bash
   check "ROS 2 topics (DDS)" "ros2 daemon stop, then try again" timeout 15 ros2 topic list
   check "Gazebo installed" "rebuild the image: docker compose build --no-cache" gz sim --versions
   check "micro-ROS UDP agent container" "docker compose up -d agent-udp (always FAIL with compose.lan.yaml: check 'docker compose ps' instead)" getent hosts agent-udp
@@ -26,7 +28,7 @@ doctor)
   devs=$(ls /hostdev/ttyUSB* /hostdev/ttyACM* /hostdev/video* 2>/dev/null)
   if [ -z "$devs" ]; then
     echo "  --    no serial ports or cameras plugged in"
-    echo "        Windows: attach the device to WSL with usbipd.  macOS: Docker cannot see USB, use Wi-Fi boards."
+    echo "        Windows: attach the device to WSL with usbipd.  macOS: Docker cannot see USB, use Wi-Fi boards.  Camera on both: lab webcam"
   fi
   for d in $devs; do
     check "device $d" "another program may hold it, or its group number $(stat -c %g "$d") is not DIALOUT_GID / VIDEO_GID in .env (see compose.yaml)" test -r "$d" -a -w "$d"
@@ -36,9 +38,18 @@ doctor)
 camera)
   echo "View it: ros2 run rqt_image_view rqt_image_view   (cameras: ls /hostdev/video*)"
   exec ros2 run v4l2_camera v4l2_camera_node --ros-args -p video_device:="${2:-/hostdev/video0}" ;;
+webcam)
+  shift; exec lab-webcam "$@" ;;
 serial)
   # One program per port: stop the agent-serial container first if it uses the same port.
   exec picocom -b "${3:-115200}" "${2:-/hostdev/ttyUSB0}" ;;
+serial-net)
+  # The host runs the other end (README, macOS). Baud rate is set there; any baud asked for here is accepted.
+  # Retries, so the order of starting and replugging the board do not matter.
+  link=/dev/${3:-ttyNET0}
+  echo "$link <-> ${2:-host.docker.internal:5760}   (stop: Ctrl-C)   use: lab serial $link"
+  trap exit INT   # socat swallows Ctrl-C, the loop would go on
+  while :; do sudo socat "pty,link=$link,raw,echo=0,mode=666" "tcp:${2:-host.docker.internal:5760}"; sleep 1; done ;;
 restore)
   list=$(cat /home/ubuntu/.lab-packages 2>/dev/null)
   if [ -n "$list" ] && ! dpkg -s $list >/dev/null 2>&1; then
@@ -51,5 +62,5 @@ foxglove)
   echo "Open https://app.foxglove.dev (or the Foxglove app) > Open connection > ws://localhost:8765"
   exec ros2 launch foxglove_bridge foxglove_bridge_launch.xml port:=8765 address:="${BIND_ADDR:-0.0.0.0}" ;;
 *)
-  sed -n '2,6p' "$0" | cut -c3- ;;
+  sed -n '2,8p' "$0" | cut -c3- ;;
 esac

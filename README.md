@@ -37,12 +37,12 @@ User and password in the container: `ubuntu`. `sudo` asks no password.
 ## 3. Work
 
 Your packages go in `ros2_ws/src` on your computer. The container sees the same folder as
-`/ros2_ws/src`, so you can edit with any editor on your computer.
+`/home/ubuntu/ros2_ws/src`, so you can edit with any editor on your computer.
 
 ```
-cd /ros2_ws/src
+cd /home/ubuntu/ros2_ws/src
 ros2 pkg create --build-type ament_python my_package
-cd /ros2_ws
+cd /home/ubuntu/ros2_ws
 colcon build --symlink-install
 ```
 
@@ -62,6 +62,7 @@ Cameras and serial ports of your computer appear in the container under their us
 | Device | Start |
 | --- | --- |
 | USB camera | `lab camera`, then `ros2 run rqt_image_view rqt_image_view`. OpenCV: `cv2.VideoCapture(0)` |
+| Camera on Windows or macOS | `lab webcam`, then open http://localhost:6081 on your computer and allow the camera. Same topic `/image_raw`. OpenCV: `cv2.VideoCapture("http://localhost:6081/stream")` |
 | Serial board, your own protocol | `lab serial /dev/ttyUSB0 115200`, or `cutecom`, or `pyserial` in your node |
 | Serial board, micro-ROS | `docker compose --profile serial up -d`. Ports and baud rate: `.env` |
 | Wi-Fi board, micro-ROS | Point the board at `<your computer's IP>:8888` (UDP). The agent always runs |
@@ -91,8 +92,9 @@ Other drivers: `sudo apt install ros-jazzy-...`. They are kept (section 6).
 | --- | --- | --- | --- |
 | Desktop, ROS 2, Gazebo, RViz | Yes | Yes | Yes |
 | Wi-Fi boards (UDP) | Yes | Yes, allow it in the firewall | Yes |
-| USB serial devices | Yes | With usbipd | No |
-| USB camera | Yes | Usually no | No |
+| USB serial devices | Yes | With usbipd | Over TCP: `lab serial-net` |
+| USB camera as `/dev/video0` | Yes | Usually no | No |
+| Camera through the browser (`lab webcam`) | Yes | Yes | Yes |
 | Depth cameras, joysticks | With `compose.usb.yaml` | No | No |
 | `compose.lan.yaml`, `compose.x11.yaml` | Yes | No | No |
 
@@ -113,14 +115,24 @@ Other drivers: `sudo apt install ros-jazzy-...`. They are kept (section 6).
   usbipd attach --wsl --busid <BUSID>
   ```
 - USB cameras need a WSL kernel with camera drivers, which the standard one does not have.
-  Use a Linux computer for camera work.
+  Use `lab webcam` instead (section 4): your browser reads the camera and sends it to ROS.
+  If the picture stops, keep the camera page in its own window, not in a hidden tab.
 - Wi-Fi boards: when Windows asks, allow Docker Desktop on private networks. If the board
   does not connect, add an inbound firewall rule for UDP port 8888.
 - Get the project with `git clone`. Do not save files in `docker/` with Windows line endings.
 
 ### macOS
 
-- Docker cannot reach USB devices or the built-in camera on a Mac. Use Wi-Fi boards.
+- USB serial boards: Docker cannot reach USB on a Mac, so the port travels over TCP.
+  On the Mac (once: `brew install socat`; port name from `ls /dev/cu.*`; the baud rate is set here):
+  ```
+  socat TCP-LISTEN:5760,reuseaddr,fork FILE:/dev/cu.usbserial-XXXX,b115200,raw,echo=0
+  ```
+  In the container: `lab serial-net`. The board is now `/dev/ttyNET0`: `lab serial /dev/ttyNET0`,
+  `pyserial`, lidar and GPS drivers. Not possible this way: flashing boards (do it on the Mac),
+  and the `agent-serial` container (micro-ROS: use Wi-Fi boards).
+- Docker cannot reach the built-in camera or other USB devices on a Mac.
+  Camera: `lab webcam` (section 4), built-in and USB cameras both work.
 - Gazebo and RViz render without the graphics card: keep simulation worlds small.
 
 ## 6. What is kept

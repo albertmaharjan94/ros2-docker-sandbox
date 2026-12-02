@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Device tools: camera driver and v4l2-ctl, serial monitors (terminal and window), network checks, sudo.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ros-jazzy-v4l2-camera v4l-utils picocom cutecom \
+      ros-jazzy-v4l2-camera v4l-utils picocom cutecom socat \
       netcat-openbsd iputils-ping iproute2 x11-xserver-utils sudo nano \
     && rm -rf /var/lib/apt/lists/*
 
@@ -43,14 +43,14 @@ ENV LANG=en_US.UTF-8
 
 # dialout/video: serial ports and USB cameras without sudo.
 # sudo asks no password, so students can apt install. Where a password is asked (su, login): ubuntu.
-RUN usermod -aG dialout,video ubuntu && mkdir -p /ros2_ws/src && chown -R ubuntu:ubuntu /ros2_ws \
+RUN usermod -aG dialout,video ubuntu && mkdir -p /home/ubuntu/ros2_ws/src && chown -R ubuntu:ubuntu /home/ubuntu/ros2_ws \
     && echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ubuntu \
     && echo 'ubuntu:ubuntu' | chpasswd \
-    && echo 'source /opt/ros/jazzy/setup.bash; if [ -f /ros2_ws/install/setup.bash ]; then source /ros2_ws/install/setup.bash; fi' >> /etc/bash.bashrc
+    && echo 'source /opt/ros/jazzy/setup.bash; if [ -f /home/ubuntu/ros2_ws/install/setup.bash ]; then source /home/ubuntu/ros2_ws/install/setup.bash; fi' >> /etc/bash.bashrc
 
-COPY --chmod=755 start-desktop.sh lab /usr/local/bin/
+COPY --chmod=755 start-desktop.sh lab lab-webcam /usr/local/bin/
 # A Windows checkout may give the scripts CRLF line endings, which break the shebang.
-RUN sed -i 's/\r$//' /usr/local/bin/start-desktop.sh /usr/local/bin/lab
+RUN sed -i 's/\r$//' /usr/local/bin/start-desktop.sh /usr/local/bin/lab /usr/local/bin/lab-webcam
 
 # Ease of use: http://localhost:6080 goes straight to the desktop, a terminal opens with it,
 # and every terminal starts with a short list of commands.
@@ -60,7 +60,7 @@ COPY clipboard.js /usr/share/novnc/clipboard.js
 RUN sed -i 's#</head>#<script type="module" src="clipboard.js"></script></head>#' /usr/share/novnc/vnc.html \
     && grep -q clipboard.js /usr/share/novnc/vnc.html
 RUN echo '<meta http-equiv="refresh" content="0;url=vnc.html?autoconnect=1&resize=remote">' > /usr/share/novnc/index.html \
-    && printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=xfce4-terminal --working-directory=/ros2_ws\n' > /etc/xdg/autostart/lab-terminal.desktop \
+    && printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=xfce4-terminal --working-directory=/home/ubuntu/ros2_ws\n' > /etc/xdg/autostart/lab-terminal.desktop \
     && echo 'cat /etc/lab-help.txt' >> /etc/bash.bashrc \
     && touch /home/ubuntu/.sudo_as_admin_successful   # hides Ubuntu's sudo hint in every new terminal
 
@@ -74,7 +74,7 @@ RUN rm -f /etc/apt/apt.conf.d/docker-clean \
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 
 USER ubuntu
-WORKDIR /ros2_ws
+WORKDIR /home/ubuntu/ros2_ws
 # GUI programs started from `docker compose exec` open on the browser desktop.
 ENV DISPLAY=:20
 CMD ["start-desktop.sh"]

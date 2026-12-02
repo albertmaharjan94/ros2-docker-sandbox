@@ -22,8 +22,8 @@ lab restore > /tmp/lab-restore.log 2>&1 &
 
 # First start: build the workspace so `ros2 launch` works straight away.
 # A build error in student code must not stop the desktop, hence `|| true`.
-if [ ! -d /ros2_ws/install ]; then
-  (source /opt/ros/jazzy/setup.bash && cd /ros2_ws && colcon build --symlink-install) || true
+if [ ! -d /home/ubuntu/ros2_ws/install ]; then
+  (source /opt/ros/jazzy/setup.bash && cd /home/ubuntu/ros2_ws && colcon build --symlink-install) || true
 fi
 
 # No VNC password: compose publishes 6080 and 5900 on 127.0.0.1 only, and compose.lan.yaml sets BIND_ADDR.

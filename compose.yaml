@@ -20,7 +20,7 @@
 # compose.usb.yaml: depth cameras (RealSense, OAK-D, Orbbec) and joysticks.
 #
 # Linux, Windows and macOS (Docker Desktop). USB devices reach the containers directly on Linux,
-# through usbipd on Windows, and not at all on macOS: use Wi-Fi boards there. See README.md.
+# through usbipd on Windows, and not at all on macOS: use Wi-Fi boards there. Camera on Windows/macOS: `lab webcam`. See README.md.
 
 # Every serial port and camera of the Docker host, including ones plugged in later,
 # appears under /hostdev: /hostdev/ttyUSB0, /hostdev/ttyUSB1, /hostdev/ttyACM0, /hostdev/video0, ...
@@ -52,11 +52,12 @@ services:
       - "127.0.0.1:6080:6080"   # noVNC, this computer only (the desktop has no password)
       - "127.0.0.1:5900:5920"   # the same desktop for a VNC viewer (Remmina, TigerVNC, RealVNC)
       - "127.0.0.1:8765:8765"   # Foxglove bridge, runs after `lab foxglove`
+      - "127.0.0.1:6081:6081"   # `lab webcam`: this computer's camera through the browser (Windows, macOS)
       - "9000-9009:9000-9009/udp" # plain UDP from boards to your own nodes: bind 0.0.0.0, send to <this computer's IP>
     shm_size: 2gb               # Gazebo, Qt and Fast DDS need more than the 64 MB default
     volumes:
-      - ./ros2_ws/src:/ros2_ws/src   # edit code on the host, run it in the container
-      - ros2_ws:/ros2_ws             # build/ install/ log/ stay out of the host workspace
+      - ./ros2_ws/src:/home/ubuntu/ros2_ws/src   # edit code on the host, run it in the container
+      - ros2_ws:/home/ubuntu/ros2_ws             # build/ install/ log/ stay out of the host workspace
       - home:/home/ubuntu            # your files, settings, pip packages and the list of apt packages you added
       - apt-cache:/var/cache/apt/archives   # downloaded packages: installing them again is quick
       - apt-lists:/var/lib/apt/lists

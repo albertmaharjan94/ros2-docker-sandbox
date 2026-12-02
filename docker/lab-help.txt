@@ -1,11 +1,13 @@
 
- ROS 2 Jazzy lab      your code: /ros2_ws/src  (shared with your computer)
+ ROS 2 Jazzy lab      your code: /home/ubuntu/ros2_ws/src  (shared with your computer)
 
    colcon build --symlink-install   after adding files; then new terminal
    lab doctor                       something not working? run this
    lab camera                       USB camera -> topic /image_raw
+   lab webcam                       Windows/macOS camera -> /image_raw
    ros2 run rqt_image_view rqt_image_view        see the camera
    lab serial /dev/ttyUSB0 115200   serial monitor, leave: Ctrl-A Ctrl-X
+   lab serial-net                   macOS: serial port over TCP -> /dev/ttyNET0
    lab foxglove                     plots and 3D view in your own browser
    lsusb                            is my USB device seen?
    ros2 topic list                  micro-ROS boards show up here
