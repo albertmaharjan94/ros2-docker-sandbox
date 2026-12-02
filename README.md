@@ -58,6 +58,7 @@ language displays correctly (UTF-8, Noto fonts). Clock: set `TZ` in `.env`.
 
 Cameras and serial ports of your computer appear in the container under their usual names:
 `/dev/video0`, `/dev/ttyUSB0`, `/dev/ttyACM0`. Devices plugged in later appear within 2 seconds.
+This is so on Linux. Windows and macOS reach devices in other ways: section 5.
 
 | Device | Start |
 | --- | --- |
@@ -174,7 +175,7 @@ Several files can be combined: add one `-f` per file.
 | Problem | Fix |
 | --- | --- |
 | Anything | `docker compose exec ros lab doctor` |
-| `port is already allocated` | Another program uses port 6080, 5900, 8765 or 8888. Stop it, or change the left number of the port in `compose.yaml` |
+| `port is already allocated` | Another program uses port 6080, 6081, 5900, 8765 or 8888. Stop it, or change the left number of the port in `compose.yaml` |
 | Copy and paste does nothing | Open the desktop as `http://localhost:6080`, not through an IP address, and allow clipboard access. Chrome and Edge work best |
 | Black or frozen desktop | `docker compose restart ros` |
 | `Permission denied` on a serial port or camera | Linux: see section 5. `lab doctor` prints the group number to set |
@@ -201,8 +202,8 @@ Several files can be combined: add one `-f` per file.
 | `docker/Dockerfile` | The image |
 | `docker/start-desktop.sh` | Starts the desktop in the container |
 | `docker/lab`, `docker/lab-help.txt` | The `lab` command and the help text of every terminal |
+| `docker/lab-webcam` | `lab webcam`: camera through the browser |
 | `docker/clipboard.js` | Copy and paste for the browser desktop |
 | `docker/99lab-packages` | Records `apt install` packages |
 | `docker/99-ros2-sandbox.rules` | Linux host rule for `compose.usb.yaml` |
-| `ros2_ws/src` | Your packages |
-# ros2-docker-sandbox
+| `ros2_ws/src` | Your packages. `camera_test.py` is a camera check |

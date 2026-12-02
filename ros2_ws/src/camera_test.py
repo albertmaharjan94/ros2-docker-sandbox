@@ -1,28 +1,26 @@
+# Camera test: shows the camera in a window. Press q to quit.
+#   Linux:            python3 camera_test.py
+#   Windows, macOS:   run `lab webcam` in another terminal, open http://localhost:6081, then
+#                     python3 camera_test.py http://localhost:6081/stream
+import sys
 import cv2
 
-# Initialize the default camera (index 0)
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(sys.argv[1] if len(sys.argv) > 1 else 0)
 
 if not cap.isOpened():
-    print("Error: Could not open camera.")
-    exit()
+    print("Error: Could not open camera. Windows and macOS: see the top of this file.")
+    sys.exit(1)
 
 while True:
-    # Capture frame-by-frame
     ret, frame = cap.read()
-    
-    # If frame is read correctly, ret is True
     if not ret:
         print("Error: Can't receive frame. Exiting...")
         break
 
-    # Display the resulting frame
     cv2.imshow('Webcam Feed', frame)
 
-    # Press 'q' on the keyboard to exit the loop
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
-# Release the camera and close all windows
 cap.release()
 cv2.destroyAllWindows()

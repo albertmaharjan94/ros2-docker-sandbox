@@ -28,7 +28,7 @@ doctor)
   devs=$(ls /hostdev/ttyUSB* /hostdev/ttyACM* /hostdev/video* 2>/dev/null)
   if [ -z "$devs" ]; then
     echo "  --    no serial ports or cameras plugged in"
-    echo "        Windows: attach the device to WSL with usbipd.  macOS: Docker cannot see USB, use Wi-Fi boards.  Camera on both: lab webcam"
+    echo "        Windows: attach the device to WSL with usbipd.  macOS: lab serial-net (README), or Wi-Fi boards.  Camera on both: lab webcam"
   fi
   for d in $devs; do
     check "device $d" "another program may hold it, or its group number $(stat -c %g "$d") is not DIALOUT_GID / VIDEO_GID in .env (see compose.yaml)" test -r "$d" -a -w "$d"
