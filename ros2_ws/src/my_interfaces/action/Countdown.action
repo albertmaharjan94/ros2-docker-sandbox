@@ -1,0 +1,8 @@
+# Request/Goal
+int32 seconds
+---
+# Response/ Result
+string message
+---
+# Progress/Feedback
+int32 remaining
