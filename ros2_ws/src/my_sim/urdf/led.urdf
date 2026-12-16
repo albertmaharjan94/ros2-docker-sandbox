@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot name="led">
+
+  <link name="post">
+    <visual>
+      <origin xyz="0 0 0.5"/>
+      <geometry><cylinder radius="0.06" length="1.0"/></geometry>
+      <material name="grey"><color rgba="1 0 0.3 1"/></material>
+    </visual>
+  </link>
+
+    <link name="bulb">
+    <visual>
+
+      <geometry><sphere radius="0.2"/></geometry>
+      <material name="dark"><color rgba="0.2 0.2 0.2 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="bulb_joint" type="fixed">
+    <parent link="post"/>
+    <child link="bulb"/>
+    <origin xyz="0 0 1.15"/>
+  </joint>
+
+</robot>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="gate">
+
+  <link name="post">
+    <visual>
+      <origin xyz="0 0 0.5"/>
+      <geometry><box size="0.1 0.1 1.0"/></geometry>
+      <material name="grey"><color rgba="0.3 0.3 0.3 1"/></material>
+    </visual>
+  </link>
+
+  <link name="bar">
+    <visual>
+      <origin xyz="0 0.75 0" rpy="0 0 0"/>
+      <geometry><box size="0.05 1.5 0.08"/></geometry>
+      <material name="red"><color rgba="0.9 0.2 0.1 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="gate_joint" type="revolute">
+    <parent link="post"/>
+    <child link="bar"/>
+    <origin xyz="0.08 0 0.9"/>
+    <axis xyz="1 0 1"/>
+    <limit lower="0" upper="1.57" effort="10" velocity="1"/>
+  </joint>
+
+</robot>
