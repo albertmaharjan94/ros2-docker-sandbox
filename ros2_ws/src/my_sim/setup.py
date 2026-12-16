@@ -24,6 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'led_node = my_sim.led_node:main',
         ],
     },
 )
