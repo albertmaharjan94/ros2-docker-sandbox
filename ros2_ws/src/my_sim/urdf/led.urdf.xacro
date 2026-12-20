@@ -15,7 +15,7 @@
       <mass value="${mass}"/>
       <inertia ixx="${mass*(3*radius**2 + length**2)/12}" iyy="${mass*(3*radius**2 + length**2)/12}"
                izz="${mass*radius**2/2}" ixy="0" ixz="0" iyz="0"/>
-    </inertial> 
+    </inertial>
   </xacro:macro>
 
   <xacro:macro name="sphere_inertial" params="mass radius">
