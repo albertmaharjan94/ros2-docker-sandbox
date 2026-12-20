@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<robot name="led" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Properties: the sizes of the lamp, in meters and kilograms -->
+  <xacro:property name="post_height" value="1.0"/>
+  <xacro:property name="post_radius" value="0.05"/>
+  <xacro:property name="post_mass" value="1.0"/>
+  <xacro:property name="bulb_radius" value="0.2"/>
+  <xacro:property name="bulb_mass" value="0.1"/>
+
+  <!-- Macros: xacro calculates the inertia from the mass and the size -->
+  <xacro:macro name="cylinder_inertial" params="mass radius length">
+    <inertial>
+      <origin xyz="0 0 ${length/2}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass*(3*radius**2 + length**2)/12}" iyy="${mass*(3*radius**2 + length**2)/12}"
+               izz="${mass*radius**2/2}" ixy="0" ixz="0" iyz="0"/>
+    </inertial> 
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertial" params="mass radius">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${2*mass*radius**2/5}" iyy="${2*mass*radius**2/5}"
+               izz="${2*mass*radius**2/5}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Links: the solid parts -->
+  <link name="world"/>
+
+  <link name="post">
+    <xacro:cylinder_inertial mass="${post_mass}" radius="${post_radius}" length="${post_height}"/>
+    <visual>
+      <origin xyz="0 0 ${post_height/2}"/>
+      <geometry><cylinder radius="${post_radius}" length="${post_height}"/></geometry>
+      <material name="grey"><color rgba="0.3 0.3 0.3 1"/></material>
+    </visual>
+  </link>
+
+  <link name="bulb">
+    <xacro:sphere_inertial mass="${bulb_mass}" radius="${bulb_radius}"/>
+    <visual>
+      <geometry><sphere radius="${bulb_radius}"/></geometry>
+      <material name="dark"><color rgba="0.2 0.2 0.2 1"/></material>
+    </visual>
+  </link>
+
+  <!-- Joints: how the parts are connected -->
+  <joint name="post_joint" type="fixed">
+    <parent link="world"/>
+    <child link="post"/>
+  </joint>
+
+  <joint name="bulb_joint" type="fixed">
+    <parent link="post"/>
+    <child link="bulb"/>
+    <origin xyz="0 0 ${post_height + bulb_radius - 0.05}"/>
+  </joint>
+
+  <!-- Only for Gazebo: the light of the bulb, off at the start -->
+  <gazebo reference="bulb">
+    <light name="bulb_light" type="point">
+      <diffuse>0 0 0 1</diffuse>
+    </light>
+  </gazebo>
+  <gazebo reference="bulb_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+</robot>

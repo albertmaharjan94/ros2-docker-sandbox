@@ -1,0 +1,17 @@
+- ros_topic_name: /led_color
+  gz_topic_name: /world/room/material_color
+  ros_type_name: ros_gz_interfaces/msg/MaterialColor
+  gz_type_name: gz.msgs.MaterialColor
+  direction: ROS_TO_GZ
+
+- ros_topic_name: /led_light
+  gz_topic_name: /world/room/light_config
+  ros_type_name: ros_gz_interfaces/msg/Light
+  gz_type_name: gz.msgs.Light
+  direction: ROS_TO_GZ
+
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS

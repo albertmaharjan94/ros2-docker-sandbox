@@ -1,4 +1,5 @@
 from setuptools import find_packages, setup
+from glob import glob
 
 package_name = 'my_sim'
 
@@ -10,6 +11,12 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+
+        ('share/' + package_name + '/urdf', glob('urdf/*')),
+        ('share/' + package_name + '/worlds', glob('worlds/*')),
+        ('share/' + package_name + '/models', glob('models/*.sdf')),
+        ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -25,6 +32,7 @@ setup(
     entry_points={
         'console_scripts': [
             'led_node = my_sim.led_node:main',
+            'led_driver = my_sim.led_driver:main',
         ],
     },
 )
